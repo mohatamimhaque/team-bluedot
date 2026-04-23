@@ -6,7 +6,10 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { AchievementsEditor } from "@/components/admin/achievements-editor"
-import { saveHero, saveAbout, saveContact, saveAchievements } from "./actions"
+import { NavEditor } from "@/components/admin/nav-editor"
+import { ImageUpload } from "@/components/admin/image-upload"
+import { saveHero, saveAbout, saveContact, saveAchievements, saveBranding, saveNav } from "./actions"
+import { getBranding, getNav } from "@/lib/queries"
 
 export const metadata = { title: "Site settings — Admin" }
 
@@ -52,6 +55,8 @@ export default async function AdminSettingsPage() {
   const contact = settings.contact ?? {}
   const achievements = settings.achievements ?? {}
 
+  const [branding, nav] = await Promise.all([getBranding(), getNav()])
+
   return (
     <div className="flex flex-col gap-8">
       <AdminPageHeader
@@ -59,6 +64,58 @@ export default async function AdminSettingsPage() {
         title="Site settings"
         description="Copy and content shown across the public site."
       />
+
+      <form action={saveBranding}>
+        <FormCard
+          title="Branding"
+          description="The site name and logo used in the navbar, footer, and admin shell."
+        >
+          <FormSection title="Identity">
+            <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="site_name">Site name</Label>
+                <Input id="site_name" name="site_name" defaultValue={branding.site_name ?? "BlueDot"} />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="footer_tagline">Footer tagline</Label>
+                <Textarea
+                  id="footer_tagline"
+                  name="footer_tagline"
+                  rows={2}
+                  defaultValue={branding.footer_tagline ?? ""}
+                />
+              </div>
+            </div>
+            <div className="max-w-md">
+              <ImageUpload
+                name="logo_url"
+                value={branding.logo_url ?? null}
+                folder="branding"
+                label="Logo (optional)"
+                hint="Leave empty to use the animated blue dot. Transparent PNG or SVG recommended."
+                aspect="aspect-[3/1]"
+              />
+            </div>
+            <div className="flex justify-end">
+              <Button type="submit">Save branding</Button>
+            </div>
+          </FormSection>
+        </FormCard>
+      </form>
+
+      <form action={saveNav}>
+        <FormCard
+          title="Navigation"
+          description="Control the links shown in the site navbar and footer. Reorder with the arrows and toggle visibility."
+        >
+          <FormSection title="Menu items">
+            <NavEditor initial={nav} />
+            <div className="flex justify-end">
+              <Button type="submit">Save navigation</Button>
+            </div>
+          </FormSection>
+        </FormCard>
+      </form>
 
       <form action={saveHero}>
         <FormCard title="Hero (home page)" description="The tagline and calls-to-action on the home page.">

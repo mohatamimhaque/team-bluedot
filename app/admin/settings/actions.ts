@@ -73,6 +73,46 @@ export async function saveContact(formData: FormData) {
   revalidatePath("/admin/settings")
 }
 
+export async function saveBranding(formData: FormData) {
+  const supabase = await createClient()
+  const value = {
+    site_name: String(formData.get("site_name") ?? "BlueDot").trim() || "BlueDot",
+    logo_url: String(formData.get("logo_url") ?? "").trim() || null,
+    footer_tagline: String(formData.get("footer_tagline") ?? "").trim(),
+  }
+  const { error } = await supabase.from("site_settings").upsert({ key: "branding", value })
+  if (error) throw new Error(error.message)
+  revalidatePath("/", "layout")
+  revalidatePath("/admin", "layout")
+}
+
+export async function saveNav(formData: FormData) {
+  const supabase = await createClient()
+  const labels = formData.getAll("nav_label").map((v) => String(v))
+  const hrefs = formData.getAll("nav_href").map((v) => String(v))
+  const visibles = formData.getAll("nav_visible").map((v) => String(v) === "1")
+  const orders = formData.getAll("nav_sort_order").map((v) => Number(v))
+
+  const items: Array<{ label: string; href: string; visible: boolean; sort_order: number }> = []
+  const count = Math.max(labels.length, hrefs.length, visibles.length, orders.length)
+  for (let i = 0; i < count; i++) {
+    const label = (labels[i] ?? "").trim()
+    const href = (hrefs[i] ?? "").trim()
+    if (!label || !href) continue
+    items.push({
+      label,
+      href,
+      visible: visibles[i] !== false,
+      sort_order: Number.isFinite(orders[i]) ? orders[i] : i + 1,
+    })
+  }
+
+  const { error } = await supabase.from("site_settings").upsert({ key: "nav", value: { items } })
+  if (error) throw new Error(error.message)
+  revalidatePath("/", "layout")
+  revalidatePath("/admin/settings")
+}
+
 export async function saveAchievements(formData: FormData) {
   const supabase = await createClient()
 

@@ -150,3 +150,20 @@ export type ContactSettings = {
 
 export type Achievement = { title: string; detail: string; year: string }
 export type AchievementsSettings = { items: Achievement[] }
+
+export type BrandingSettings = {
+  site_name: string
+  logo_url: string | null
+  footer_tagline?: string
+}
+
+export type NavItem = {
+  label: string
+  href: string
+  visible: boolean
+  sort_order?: number
+}
+
+export type NavSettings = {
+  items: NavItem[]
+}

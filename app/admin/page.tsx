@@ -1,7 +1,16 @@
 import Link from "next/link"
-import { ArrowRight, Users, FolderKanban, CalendarDays, Newspaper, MessageSquare, ImageIcon } from "lucide-react"
+import {
+  ArrowRight,
+  Users,
+  FolderKanban,
+  CalendarDays,
+  Newspaper,
+  MessageSquare,
+  ImageIcon,
+  ShieldCheck,
+} from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
-import { formatShortDate } from "@/lib/format"
+import { formatShortDate, formatDate } from "@/lib/format"
 import { isR2Configured } from "@/lib/r2"
 
 export const metadata = { title: "Dashboard" }
@@ -36,8 +45,24 @@ async function getRecentMessages() {
   return data ?? []
 }
 
+async function getCurrentAdmin() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return null
+  return {
+    email: user.email ?? "admin",
+    signedInAt: user.last_sign_in_at ?? user.created_at ?? null,
+  }
+}
+
 export default async function AdminDashboardPage() {
-  const [counts, messages] = await Promise.all([getCounts(), getRecentMessages()])
+  const [counts, messages, admin] = await Promise.all([
+    getCounts(),
+    getRecentMessages(),
+    getCurrentAdmin(),
+  ])
   const r2Ok = isR2Configured()
 
   const tiles = [
@@ -58,6 +83,29 @@ export default async function AdminDashboardPage() {
           A snapshot of the BlueDot website. Jump into any section to edit content.
         </p>
       </header>
+
+      {admin && (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/70 bg-card p-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/15 text-accent">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">Signed in as</p>
+              <p className="font-medium">{admin.email}</p>
+              {admin.signedInAt && (
+                <p className="text-xs text-muted-foreground">Last sign-in {formatDate(admin.signedInAt)}</p>
+              )}
+            </div>
+          </div>
+          <Link
+            href="/admin/settings"
+            className="text-sm text-muted-foreground underline-offset-4 hover:text-accent hover:underline"
+          >
+            Account & site settings
+          </Link>
+        </section>
+      )}
 
       {!r2Ok && (
         <div className="rounded-lg border border-accent/50 bg-accent/10 p-4 text-sm">

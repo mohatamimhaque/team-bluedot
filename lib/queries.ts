@@ -2,15 +2,36 @@ import { createClient } from "@/lib/supabase/server"
 import type {
   AboutSettings,
   AchievementsSettings,
+  BrandingSettings,
   ContactSettings,
   EventItem,
   HeroSettings,
   MediaItem,
   Member,
+  NavItem,
+  NavSettings,
   NewsPost,
   Project,
   ProjectWithMembers,
 } from "@/lib/types"
+
+const DEFAULT_NAV: NavItem[] = [
+  { label: "Home", href: "/", visible: true, sort_order: 1 },
+  { label: "Team", href: "/team", visible: true, sort_order: 2 },
+  { label: "Projects", href: "/projects", visible: true, sort_order: 3 },
+  { label: "News", href: "/news", visible: true, sort_order: 4 },
+  { label: "Events", href: "/events", visible: true, sort_order: 5 },
+  { label: "Media", href: "/media", visible: true, sort_order: 6 },
+  { label: "About", href: "/about", visible: true, sort_order: 7 },
+  { label: "Contact", href: "/contact", visible: true, sort_order: 8 },
+]
+
+const DEFAULT_BRANDING: BrandingSettings = {
+  site_name: "BlueDot",
+  logo_url: null,
+  footer_tagline:
+    "A small team with big dreams. Student-led, Bangladesh-based. Building practical, open technology for agriculture, climate, and community.",
+}
 
 export async function getSetting<T>(key: string): Promise<T | null> {
   const supabase = await createClient()
@@ -32,6 +53,28 @@ export async function getContact() {
 
 export async function getAchievements() {
   return getSetting<AchievementsSettings>("achievements")
+}
+
+export async function getBranding(): Promise<BrandingSettings> {
+  const v = await getSetting<Partial<BrandingSettings>>("branding")
+  return {
+    site_name: v?.site_name?.trim() || DEFAULT_BRANDING.site_name,
+    logo_url: v?.logo_url || null,
+    footer_tagline: v?.footer_tagline || DEFAULT_BRANDING.footer_tagline,
+  }
+}
+
+export async function getNav(opts: { visibleOnly?: boolean } = {}): Promise<NavItem[]> {
+  const v = await getSetting<NavSettings>("nav")
+  const items = (v?.items && v.items.length > 0 ? v.items : DEFAULT_NAV)
+    .map((i) => ({
+      label: (i.label ?? "").trim() || "Untitled",
+      href: (i.href ?? "").trim() || "/",
+      visible: i.visible !== false,
+      sort_order: typeof i.sort_order === "number" ? i.sort_order : 999,
+    }))
+    .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999))
+  return opts.visibleOnly ? items.filter((i) => i.visible) : items
 }
 
 export async function getMembers(opts: { activeOnly?: boolean; publicOnly?: boolean } = {}) {

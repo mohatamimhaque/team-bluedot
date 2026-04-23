@@ -1,35 +1,51 @@
 import Link from "next/link"
 import { Facebook, Github, Youtube, Linkedin, Mail } from "lucide-react"
 import { BlueDotMark } from "@/components/bluedot-mark"
-import { getContact } from "@/lib/queries"
+import { getContact, getBranding, getNav } from "@/lib/queries"
 
 export async function SiteFooter() {
-  const contact = await getContact()
+  const [contact, branding, nav] = await Promise.all([
+    getContact(),
+    getBranding(),
+    getNav({ visibleOnly: true }),
+  ])
   const socials = contact?.social ?? {}
   const year = new Date().getFullYear()
+  const exploreLinks = nav.filter((i) => i.href !== "/")
 
   return (
     <footer className="relative mt-24 border-t border-glass-border">
       <div className="container-page grid gap-10 py-14 md:grid-cols-3">
         <div className="flex flex-col gap-3">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <BlueDotMark />
-            <span className="font-serif text-lg tracking-tight">BlueDot</span>
+            {branding.logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={branding.logo_url || "/placeholder.svg"}
+                alt={`${branding.site_name} logo`}
+                className="h-7 w-auto rounded-sm object-contain"
+              />
+            ) : (
+              <BlueDotMark />
+            )}
+            <span className="font-serif text-lg tracking-tight">{branding.site_name}</span>
           </Link>
-          <p className="max-w-sm text-sm text-muted-foreground leading-relaxed">
-            A small team with big dreams. Student-led, Bangladesh-based. Building practical, open technology for
-            agriculture, climate, and community.
-          </p>
+          {branding.footer_tagline && (
+            <p className="max-w-sm text-sm text-muted-foreground leading-relaxed">{branding.footer_tagline}</p>
+          )}
         </div>
 
         <div className="flex flex-col gap-2 text-sm">
           <h3 className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Explore</h3>
-          <Link className="text-muted-foreground transition-colors hover:text-foreground" href="/team">Team</Link>
-          <Link className="text-muted-foreground transition-colors hover:text-foreground" href="/projects">Projects</Link>
-          <Link className="text-muted-foreground transition-colors hover:text-foreground" href="/news">News</Link>
-          <Link className="text-muted-foreground transition-colors hover:text-foreground" href="/events">Events</Link>
-          <Link className="text-muted-foreground transition-colors hover:text-foreground" href="/media">Media</Link>
-          <Link className="text-muted-foreground transition-colors hover:text-foreground" href="/about">About</Link>
+          {exploreLinks.map((i) => (
+            <Link
+              key={i.href + i.label}
+              className="text-muted-foreground transition-colors hover:text-foreground"
+              href={i.href}
+            >
+              {i.label}
+            </Link>
+          ))}
         </div>
 
         <div className="flex flex-col gap-3 text-sm">
@@ -93,7 +109,7 @@ export async function SiteFooter() {
       </div>
       <div className="border-t border-glass-border/60">
         <div className="container-page flex flex-col items-center justify-between gap-2 py-5 text-xs text-muted-foreground md:flex-row">
-          <p>© {year} Team BlueDot. Built in public.</p>
+          <p>© {year} Team {branding.site_name}. Built in public.</p>
           <p className="font-mono">
             NASA Space Apps 2025 · Global Nominee ·{" "}
             <Link className="underline-offset-4 hover:underline" href="/admin">

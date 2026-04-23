@@ -31,7 +31,17 @@ const NAV = [
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ]
 
-export function AdminShell({ children, userEmail }: { children: ReactNode; userEmail: string }) {
+export function AdminShell({
+  children,
+  userEmail,
+  brandName = "BlueDot",
+  logoUrl = null,
+}: {
+  children: ReactNode
+  userEmail: string
+  brandName?: string
+  logoUrl?: string | null
+}) {
   const pathname = usePathname()
   const router = useRouter()
 
@@ -51,8 +61,13 @@ export function AdminShell({ children, userEmail }: { children: ReactNode; userE
     <div className="flex min-h-svh bg-background">
       <aside className="hidden w-64 shrink-0 flex-col border-r border-border/60 bg-sidebar text-sidebar-foreground md:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border/60 px-5">
-          <BlueDotMark className="h-6 w-6" />
-          <span className="font-serif text-lg tracking-tight">BlueDot</span>
+          {logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoUrl || "/placeholder.svg"} alt={`${brandName} logo`} className="h-6 w-auto rounded-sm object-contain" />
+          ) : (
+            <BlueDotMark className="h-6 w-6" />
+          )}
+          <span className="font-serif text-lg tracking-tight">{brandName}</span>
           <span className="ml-auto text-[10px] uppercase tracking-widest text-muted-foreground">Admin</span>
         </div>
         <nav aria-label="Admin navigation" className="flex-1 px-3 py-4">
@@ -100,8 +115,13 @@ export function AdminShell({ children, userEmail }: { children: ReactNode; userE
         <header className="flex h-16 items-center justify-between gap-4 border-b border-border/60 bg-background px-4 md:px-6">
           <div className="md:hidden">
             <Link href="/admin" className="flex items-center gap-2">
-              <BlueDotMark className="h-5 w-5" />
-              <span className="font-serif text-base">BlueDot Admin</span>
+              {logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logoUrl || "/placeholder.svg"} alt={`${brandName} logo`} className="h-5 w-auto rounded-sm object-contain" />
+              ) : (
+                <BlueDotMark className="h-5 w-5" />
+              )}
+              <span className="font-serif text-base">{brandName} Admin</span>
             </Link>
           </div>
           <div className="hidden md:block" />
