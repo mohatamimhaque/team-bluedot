@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import { normalizeAllowed } from "@/lib/permissions"
+import { TOGGLEABLE_PAGES, TOGGLEABLE_FEATURES, type FeatureKey, type PageKey } from "@/lib/features"
 
 export async function saveHero(formData: FormData) {
   const supabase = await createClient()
@@ -116,15 +117,65 @@ export async function saveNav(formData: FormData) {
 
 export async function saveFeatures(formData: FormData) {
   const supabase = await createClient()
+
+  const featureValues: Record<string, boolean> = {}
+  for (const f of TOGGLEABLE_FEATURES) {
+    featureValues[f.key] = formData.get(f.key) === "on"
+  }
+
+  const pageValues: Record<string, boolean> = {}
+  for (const p of TOGGLEABLE_PAGES) {
+    pageValues[p.key] = formData.get(`page_${p.key}`) === "on"
+  }
+
   const value = {
-    news_links_enabled: formData.get("news_links_enabled") === "on",
+    ...featureValues,
+    pages: pageValues,
   }
   const { error } = await supabase.from("site_settings").upsert({ key: "features", value })
   if (error) throw new Error(error.message)
+
   revalidatePath("/", "layout")
-  revalidatePath("/news")
-  revalidatePath("/admin/settings")
-  revalidatePath("/admin/news-links")
+  revalidatePath("/admin", "layout")
+}
+
+/**
+ * Toggle a single flag without needing the whole form. Used by dashboard quick-toggles.
+ * `scope` is either "feature" (top-level key) or "page" (nested under pages.*).
+ */
+export async function setFeatureFlag(formData: FormData) {
+  const scope = String(formData.get("scope") ?? "")
+  const key = String(formData.get("key") ?? "")
+  const enabled = formData.get("enabled") === "1"
+  if (!scope || !key) return
+
+  const supabase = await createClient()
+  const { data: row } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "features")
+    .maybeSingle()
+  const current = (row?.value as Record<string, unknown>) ?? {}
+
+  if (scope === "feature") {
+    const allowed = TOGGLEABLE_FEATURES.map((f) => f.key) as readonly string[]
+    if (!allowed.includes(key)) return
+    ;(current as Record<string, unknown>)[key as FeatureKey] = enabled
+  } else if (scope === "page") {
+    const allowed = TOGGLEABLE_PAGES.map((p) => p.key) as readonly string[]
+    if (!allowed.includes(key)) return
+    const pages = { ...((current.pages as Record<string, boolean>) ?? {}) }
+    pages[key as PageKey] = enabled
+    current.pages = pages
+  } else {
+    return
+  }
+
+  const { error } = await supabase.from("site_settings").upsert({ key: "features", value: current })
+  if (error) throw new Error(error.message)
+
+  revalidatePath("/", "layout")
+  revalidatePath("/admin", "layout")
 }
 
 export async function saveMemberPermissions(formData: FormData) {

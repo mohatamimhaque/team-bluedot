@@ -13,6 +13,9 @@ import {
 import { createClient } from "@/lib/supabase/server"
 import { formatShortDate, formatDate } from "@/lib/format"
 import { isR2Configured } from "@/lib/r2"
+import { getFeatures } from "@/lib/queries"
+import { TOGGLEABLE_PAGES, TOGGLEABLE_FEATURES, isPageEnabled } from "@/lib/features"
+import { FeatureToggle } from "@/components/admin/feature-toggle"
 
 export const metadata = { title: "Dashboard" }
 
@@ -61,10 +64,11 @@ async function getCurrentAdmin() {
 }
 
 export default async function AdminDashboardPage() {
-  const [counts, messages, admin] = await Promise.all([
+  const [counts, messages, admin, features] = await Promise.all([
     getCounts(),
     getRecentMessages(),
     getCurrentAdmin(),
+    getFeatures(),
   ])
   const r2Ok = isR2Configured()
 
@@ -148,6 +152,47 @@ export default async function AdminDashboardPage() {
           </Link>
         ))}
       </div>
+
+      <section className="rounded-xl border border-border/70 bg-card">
+        <div className="flex items-center justify-between gap-4 border-b border-border/60 p-5">
+          <div>
+            <h2 className="font-serif text-xl tracking-tight">Visibility controls</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Toggle public pages and feature blocks on or off. Changes save instantly.
+            </p>
+          </div>
+          <Link
+            href="/admin/settings"
+            className="text-sm text-muted-foreground underline-offset-4 hover:text-accent hover:underline"
+          >
+            All settings
+          </Link>
+        </div>
+        <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">
+          {TOGGLEABLE_PAGES.map((p) => (
+            <FeatureToggle
+              key={`page-${p.key}`}
+              scope="page"
+              flagKey={p.key}
+              enabled={isPageEnabled(features, p.key)}
+              label={`Page: ${p.label}`}
+              description={p.description}
+              size="sm"
+            />
+          ))}
+          {TOGGLEABLE_FEATURES.map((f) => (
+            <FeatureToggle
+              key={`feature-${f.key}`}
+              scope="feature"
+              flagKey={f.key}
+              enabled={(features as Record<string, unknown>)[f.key] !== false}
+              label={f.label}
+              description={f.description}
+              size="sm"
+            />
+          ))}
+        </div>
+      </section>
 
       <section className="rounded-xl border border-border/70 bg-card">
         <div className="flex items-center justify-between border-b border-border/60 p-5">

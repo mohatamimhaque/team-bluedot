@@ -9,6 +9,7 @@ import { AchievementsEditor } from "@/components/admin/achievements-editor"
 import { NavEditor } from "@/components/admin/nav-editor"
 import { ImageUpload } from "@/components/admin/image-upload"
 import { PermissionsEditor } from "@/components/admin/permissions-editor"
+import { FeaturesGrid } from "@/components/admin/features-grid"
 import {
   saveHero,
   saveAbout,
@@ -17,7 +18,6 @@ import {
   saveBranding,
   saveNav,
   saveMemberPermissions,
-  saveFeatures,
 } from "./actions"
 import { getBranding, getNav, getMemberPermissions, getFeatures } from "@/lib/queries"
 
@@ -263,43 +263,14 @@ export default async function AdminSettingsPage() {
         </FormCard>
       </form>
 
-      <form action={saveFeatures}>
-        <FormCard
-          title="Features"
-          description="Turn optional sections on or off across the site. Individual items can also be toggled on their own admin pages."
-        >
-          <FormSection title="News links">
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-border/60 bg-secondary/40 p-4">
-              <div className="max-w-md">
-                <p className="text-sm font-medium">Show the News links section</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Curated external press mentions and article links shown under{" "}
-                  <span className="font-mono">/news</span>. Manage them at{" "}
-                  <a href="/admin/news-links" className="underline underline-offset-4 hover:text-accent">
-                    Admin → News links
-                  </a>
-                  .
-                </p>
-              </div>
-              <label className="inline-flex cursor-pointer items-center gap-2">
-                <input
-                  type="checkbox"
-                  name="news_links_enabled"
-                  defaultChecked={features.news_links_enabled !== false}
-                  className="peer sr-only"
-                />
-                <span className="relative inline-block h-6 w-11 rounded-full bg-secondary transition-colors peer-checked:bg-accent">
-                  <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-background shadow transition-transform peer-checked:translate-x-5" />
-                </span>
-                <span className="text-sm font-medium">Enabled</span>
-              </label>
-            </div>
-            <div className="flex justify-end">
-              <Button type="submit">Save features</Button>
-            </div>
-          </FormSection>
-        </FormCard>
-      </form>
+      <FormCard
+        title="Features & pages"
+        description="Toggle public pages and optional sections. Changes save instantly."
+      >
+        <FormSection title="Visibility">
+          <FeaturesGrid features={features} />
+        </FormSection>
+      </FormCard>
 
       <form action={saveMemberPermissions}>
         <FormCard

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Mail, MapPin, Github, Facebook, Youtube, Linkedin } from "lucide-react"
 import { getContact } from "@/lib/queries"
+import { guardPage } from "@/lib/features"
 import { ContactForm } from "@/components/contact-form"
 import { Reveal } from "@/components/motion/reveal"
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 }
 
 export default async function ContactPage() {
+  await guardPage("contact")
   const contact = await getContact()
   const social = contact?.social ?? {}
 

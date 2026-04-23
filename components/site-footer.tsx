@@ -1,17 +1,22 @@
 import Link from "next/link"
 import { Facebook, Github, Youtube, Linkedin, Mail } from "lucide-react"
 import { BlueDotMark } from "@/components/bluedot-mark"
-import { getContact, getBranding, getNav } from "@/lib/queries"
+import { getContact, getBranding, getNav, getFeatures } from "@/lib/queries"
+import { TOGGLEABLE_PAGES, isPageEnabled } from "@/lib/features"
 
 export async function SiteFooter() {
-  const [contact, branding, nav] = await Promise.all([
+  const [contact, branding, nav, features] = await Promise.all([
     getContact(),
     getBranding(),
     getNav({ visibleOnly: true }),
+    getFeatures(),
   ])
   const socials = contact?.social ?? {}
   const year = new Date().getFullYear()
-  const exploreLinks = nav.filter((i) => i.href !== "/")
+  const disabledPaths = new Set(
+    TOGGLEABLE_PAGES.filter((p) => !isPageEnabled(features, p.key)).map((p) => p.path),
+  )
+  const exploreLinks = nav.filter((i) => i.href !== "/" && !disabledPaths.has(i.href))
 
   return (
     <footer className="relative mt-24 border-t border-glass-border">

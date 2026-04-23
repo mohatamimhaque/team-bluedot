@@ -1,5 +1,6 @@
 import { ArrowUpRight, CalendarDays, MapPin } from "lucide-react"
 import { getEvents } from "@/lib/queries"
+import { guardPage } from "@/lib/features"
 import { formatEventDate } from "@/lib/format"
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal"
 
@@ -9,6 +10,7 @@ export const metadata = {
 }
 
 export default async function EventsPage() {
+  await guardPage("events")
   const all = await getEvents()
   const now = Date.now()
   const upcoming = all.filter((e) => new Date(e.starts_at).getTime() >= now).reverse()

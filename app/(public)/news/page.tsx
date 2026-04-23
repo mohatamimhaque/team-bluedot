@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 import { getNews, getNewsLinks, getFeatures } from "@/lib/queries"
+import { guardPage } from "@/lib/features"
 import { formatShortDate } from "@/lib/format"
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal"
 import { NEWS_CATEGORIES, newsCategoryLabel } from "@/lib/news-categories"
@@ -14,6 +15,7 @@ export const metadata = {
 type SearchParams = Promise<{ category?: string }>
 
 export default async function NewsPage({ searchParams }: { searchParams: SearchParams }) {
+  await guardPage("news")
   const { category } = await searchParams
   const selected =
     category && NEWS_CATEGORIES.some((c) => c.value === category) ? category : undefined

@@ -7,6 +7,7 @@ import { Markdown } from "@/components/markdown"
 import { Reveal } from "@/components/motion/reveal"
 import { GithubReadme } from "@/components/github-readme"
 import { getProjectBySlug } from "@/lib/queries"
+import { guardPage } from "@/lib/features"
 import { formatShortDate } from "@/lib/format"
 import { Suspense } from "react"
 
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: { params: Params }) {
 }
 
 export default async function ProjectPage({ params }: { params: Params }) {
+  await guardPage("projects")
   const { slug } = await params
   const project = await getProjectBySlug(slug)
   if (!project) notFound()

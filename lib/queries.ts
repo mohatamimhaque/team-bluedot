@@ -194,8 +194,18 @@ export async function getNewsBySlug(slug: string) {
 
 export async function getFeatures(): Promise<FeaturesSettings> {
   const v = await getSetting<FeaturesSettings>("features")
+  const p = v?.pages ?? {}
   return {
     news_links_enabled: v?.news_links_enabled !== false,
+    pages: {
+      team: p.team !== false,
+      projects: p.projects !== false,
+      events: p.events !== false,
+      news: p.news !== false,
+      media: p.media !== false,
+      about: p.about !== false,
+      contact: p.contact !== false,
+    },
   }
 }
 

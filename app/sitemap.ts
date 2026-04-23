@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
-import { getMembers, getProjects, getNews, getEvents } from "@/lib/queries"
+import { getMembers, getProjects, getNews, getEvents, getFeatures } from "@/lib/queries"
+import { isPageEnabled } from "@/lib/features"
 
 function siteUrl() {
   return (
@@ -11,24 +12,37 @@ function siteUrl() {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl()
   const now = new Date()
+  const features = await getFeatures()
 
   const staticPaths: MetadataRoute.Sitemap = [
     { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${base}/team`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${base}/projects`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${base}/news`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
-    { url: `${base}/events`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${base}/media`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
-    { url: `${base}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${base}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
   ]
+  const staticPageMap: Array<{
+    key: Parameters<typeof isPageEnabled>[1]
+    url: string
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]
+    priority: number
+  }> = [
+    { key: "team", url: `${base}/team`, changeFrequency: "weekly", priority: 0.9 },
+    { key: "projects", url: `${base}/projects`, changeFrequency: "weekly", priority: 0.9 },
+    { key: "news", url: `${base}/news`, changeFrequency: "daily", priority: 0.8 },
+    { key: "events", url: `${base}/events`, changeFrequency: "weekly", priority: 0.7 },
+    { key: "media", url: `${base}/media`, changeFrequency: "weekly", priority: 0.5 },
+    { key: "about", url: `${base}/about`, changeFrequency: "monthly", priority: 0.6 },
+    { key: "contact", url: `${base}/contact`, changeFrequency: "monthly", priority: 0.6 },
+  ]
+  for (const p of staticPageMap) {
+    if (isPageEnabled(features, p.key)) {
+      staticPaths.push({ url: p.url, lastModified: now, changeFrequency: p.changeFrequency, priority: p.priority })
+    }
+  }
 
   try {
     const [members, projects, news, events] = await Promise.all([
-      getMembers({ publicOnly: true }),
-      getProjects(),
-      getNews({ publishedOnly: true }),
-      getEvents(),
+      isPageEnabled(features, "team") ? getMembers({ publicOnly: true }) : Promise.resolve([]),
+      isPageEnabled(features, "projects") ? getProjects() : Promise.resolve([]),
+      isPageEnabled(features, "news") ? getNews({ publishedOnly: true }) : Promise.resolve([]),
+      isPageEnabled(features, "events") ? getEvents() : Promise.resolve([]),
     ])
     return [
       ...staticPaths,

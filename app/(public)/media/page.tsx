@@ -1,6 +1,7 @@
 import Image from "next/image"
 import { PlayCircle } from "lucide-react"
 import { getMedia } from "@/lib/queries"
+import { guardPage } from "@/lib/features"
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal"
 import { VideoEmbed } from "@/components/video-embed"
 
@@ -10,6 +11,7 @@ export const metadata = {
 }
 
 export default async function MediaPage() {
+  await guardPage("media")
   const items = await getMedia()
 
   const videos = items.filter((m) => m.media_type === "video")

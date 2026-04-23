@@ -7,6 +7,7 @@ import { SocialIcons } from "@/components/social-links"
 import { Markdown } from "@/components/markdown"
 import { Reveal } from "@/components/motion/reveal"
 import { getMemberBySlug, getProjectMembersForMember } from "@/lib/queries"
+import { guardPage } from "@/lib/features"
 
 type Params = Promise<{ slug: string }>
 
@@ -21,6 +22,7 @@ export async function generateMetadata({ params }: { params: Params }) {
 }
 
 export default async function MemberPage({ params }: { params: Params }) {
+  await guardPage("team")
   const { slug } = await params
   const member = await getMemberBySlug(slug)
   if (!member || !member.is_public) notFound()

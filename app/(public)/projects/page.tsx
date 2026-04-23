@@ -1,4 +1,5 @@
 import { getProjects } from "@/lib/queries"
+import { guardPage } from "@/lib/features"
 import { ProjectCard } from "@/components/project-card"
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal"
 
@@ -8,6 +9,7 @@ export const metadata = {
 }
 
 export default async function ProjectsPage() {
+  await guardPage("projects")
   const projects = await getProjects()
   const featured = projects.filter((p) => p.is_featured)
   const rest = projects.filter((p) => !p.is_featured)

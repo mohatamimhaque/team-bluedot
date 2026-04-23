@@ -1,6 +1,7 @@
 import Image from "next/image"
 import { Mail, MapPin, Sparkles } from "lucide-react"
 import { getAbout, getAchievements, getContact } from "@/lib/queries"
+import { guardPage } from "@/lib/features"
 import { ContactForm } from "@/components/contact-form"
 import { SocialIcons } from "@/components/social-links"
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal"
@@ -12,6 +13,7 @@ export const metadata = {
 }
 
 export default async function AboutPage() {
+  await guardPage("about")
   const [about, achievements, contact] = await Promise.all([getAbout(), getAchievements(), getContact()])
 
   return (

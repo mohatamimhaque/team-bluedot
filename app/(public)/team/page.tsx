@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { getMembers } from "@/lib/queries"
+import { guardPage } from "@/lib/features"
 import { MemberAvatar } from "@/components/member-avatar"
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal"
 import { SocialIcons } from "@/components/social-links"
@@ -22,6 +23,7 @@ const ROLE_ORDER = [
 ]
 
 export default async function TeamPage() {
+  await guardPage("team")
   const members = await getMembers({ publicOnly: true, activeOnly: true })
 
   const groups = new Map<string, typeof members>()

@@ -187,4 +187,13 @@ export type NewsLink = {
 
 export type FeaturesSettings = {
   news_links_enabled?: boolean
+  pages?: {
+    team?: boolean
+    projects?: boolean
+    events?: boolean
+    news?: boolean
+    media?: boolean
+    about?: boolean
+    contact?: boolean
+  }
 }

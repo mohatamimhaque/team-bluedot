@@ -3,6 +3,7 @@ import Image from "next/image"
 import { notFound } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 import { getNewsBySlug } from "@/lib/queries"
+import { guardPage } from "@/lib/features"
 import { formatDate } from "@/lib/format"
 import { Markdown } from "@/components/markdown"
 import { Reveal } from "@/components/motion/reveal"
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: { params: Params }) {
 }
 
 export default async function NewsPostPage({ params }: { params: Params }) {
+  await guardPage("news")
   const { slug } = await params
   const post = await getNewsBySlug(slug)
   if (!post || !post.is_published) notFound()
