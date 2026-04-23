@@ -31,6 +31,7 @@ function buildPayload(fd: FormData) {
     excerpt: String(fd.get("excerpt") ?? "").trim() || null,
     content: String(fd.get("content") ?? "").trim() || null,
     cover_url: String(fd.get("cover_url") ?? "").trim() || null,
+    category: String(fd.get("category") ?? "announcement").trim() || "announcement",
     is_published: fd.get("is_published") === "on",
     published_at: toIso(String(fd.get("published_at") ?? "")) ?? new Date().toISOString(),
     tags: parseTags(fd.get("tags")),

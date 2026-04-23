@@ -22,16 +22,17 @@ export function MemberAvatar({
     return (
       <div
         className={cn(
-          "relative overflow-hidden rounded-full border border-border/70 bg-secondary",
+          "relative aspect-square overflow-hidden rounded-full border border-glass-border bg-secondary",
+          "transition-all duration-300 group-hover:neon-ring",
           className,
         )}
       >
         <Image
-          src={member.photo_url || "/placeholder.svg"}
+          src={member.photo_url}
           alt={member.full_name}
           fill
-          className="object-cover"
-          sizes="(max-width: 768px) 33vw, 200px"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          sizes="(max-width: 768px) 40vw, 240px"
         />
       </div>
     )
@@ -39,7 +40,8 @@ export function MemberAvatar({
   return (
     <div
       className={cn(
-        "flex items-center justify-center rounded-full border border-border/70 bg-gradient-to-br from-secondary to-accent/20 font-serif text-2xl text-foreground/70",
+        "flex aspect-square items-center justify-center rounded-full border border-glass-border glass",
+        "font-serif text-2xl text-foreground/80 transition-all duration-300 group-hover:neon-ring",
         className,
       )}
       aria-hidden="true"

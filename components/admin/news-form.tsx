@@ -13,6 +13,7 @@ import { FormCard, FormSection } from "@/components/admin/form-card"
 import { toast } from "sonner"
 import { isNextControlFlowError } from "@/lib/is-redirect-error"
 import type { NewsPost } from "@/lib/types"
+import { NEWS_CATEGORIES } from "@/lib/news-categories"
 
 function toLocalDateTime(iso?: string | null) {
   if (!iso) return ""
@@ -58,6 +59,19 @@ export function NewsForm({
             <Field label="Slug" hint="URL segment. Auto-generated if blank.">
               <Input name="slug" defaultValue={post?.slug ?? ""} />
             </Field>
+            <Field label="Category" required>
+              <select
+                name="category"
+                defaultValue={post?.category ?? "announcement"}
+                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                {NEWS_CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
             <Field label="Published at">
               <Input
                 name="published_at"
@@ -75,8 +89,13 @@ export function NewsForm({
           <Field label="Excerpt" hint="A short summary for the list page.">
             <Textarea name="excerpt" rows={2} defaultValue={post?.excerpt ?? ""} />
           </Field>
-          <Field label="Content" hint="Markdown or plain text.">
-            <Textarea name="content" rows={14} defaultValue={post?.content ?? ""} />
+          <Field label="Content" hint="Markdown supported.">
+            <Textarea
+              name="content"
+              rows={14}
+              defaultValue={post?.content ?? ""}
+              className="font-mono text-sm"
+            />
           </Field>
           <Field label="Tags" hint="Comma separated.">
             <Input name="tags" defaultValue={(post?.tags ?? []).join(", ")} />

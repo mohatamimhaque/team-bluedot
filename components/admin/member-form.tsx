@@ -15,13 +15,14 @@ import { isNextControlFlowError } from "@/lib/is-redirect-error"
 import type { Member } from "@/lib/types"
 
 const ROLE_OPTIONS = [
-  "Principal Investigator",
-  "Postdoc",
-  "Research Engineer",
-  "PhD Student",
-  "Masters Student",
-  "Visiting Researcher",
-  "Collaborator",
+  "Team Lead",
+  "Co-Lead",
+  "Engineer",
+  "Researcher",
+  "Designer",
+  "Member",
+  "Mentor",
+  "Advisor",
   "Alumni",
 ]
 
@@ -34,12 +35,15 @@ export function MemberForm({
 }) {
   const [pending, start] = useTransition()
   const [isActive, setIsActive] = useState(member?.is_active ?? true)
+  const [isPublic, setIsPublic] = useState(member?.is_public ?? true)
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     if (isActive) fd.set("is_active", "on")
     else fd.delete("is_active")
+    if (isPublic) fd.set("is_public", "on")
+    else fd.delete("is_public")
     start(async () => {
       try {
         await action(fd)
@@ -53,7 +57,7 @@ export function MemberForm({
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6">
       <FormCard>
-        <FormSection title="Profile" description="Name, role, and affiliation.">
+        <FormSection title="Profile" description="Name, role, and basics.">
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="Full name" required>
               <Input name="full_name" defaultValue={member?.full_name ?? ""} required />
@@ -74,19 +78,54 @@ export function MemberForm({
                 ))}
               </select>
             </Field>
-            <Field label="Title" hint="e.g. Postdoctoral Researcher">
+            <Field label="Title" hint="e.g. Undergraduate researcher, CS student">
               <Input name="title" defaultValue={member?.title ?? ""} />
             </Field>
-            <Field label="Affiliation">
+            <Field label="Affiliation" hint="Current school or institution">
               <Input name="affiliation" defaultValue={member?.affiliation ?? ""} />
             </Field>
             <Field label="Email">
               <Input name="email" type="email" defaultValue={member?.email ?? ""} />
             </Field>
           </div>
-          <Field label="Bio">
-            <Textarea name="bio" rows={5} defaultValue={member?.bio ?? ""} />
+          <Field label="Short bio" hint="One-line intro shown in small cards. Plain text.">
+            <Textarea name="bio" rows={3} defaultValue={member?.bio ?? ""} />
           </Field>
+        </FormSection>
+
+        <FormSection title="Detailed description" description="Shown on the profile page. Supports Markdown.">
+          <Field label="Description (Markdown)">
+            <Textarea
+              name="description"
+              rows={8}
+              defaultValue={member?.description ?? ""}
+              placeholder={"## About me\n\nI'm a…"}
+              className="font-mono text-sm"
+            />
+          </Field>
+        </FormSection>
+
+        <FormSection title="Education & extracurricular" description="Markdown supported.">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Education (Markdown)">
+              <Textarea
+                name="education"
+                rows={6}
+                defaultValue={member?.education ?? ""}
+                placeholder={"- BSc in CSE, Univ. of Dhaka (expected 2027)\n- Notre Dame College, HSC 2023"}
+                className="font-mono text-sm"
+              />
+            </Field>
+            <Field label="Extracurricular (Markdown)">
+              <Textarea
+                name="extracurricular"
+                rows={6}
+                defaultValue={member?.extracurricular ?? ""}
+                placeholder={"- Robotics club lead\n- NASA Space Apps organizer 2024"}
+                className="font-mono text-sm"
+              />
+            </Field>
+          </div>
         </FormSection>
 
         <FormSection title="Photo" description="A square or portrait photo works best.">
@@ -104,37 +143,55 @@ export function MemberForm({
           </div>
         </FormSection>
 
-        <FormSection title="Social & links">
+        <FormSection title="Social & links" description="All optional.">
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="GitHub URL">
+            <Field label="GitHub">
               <Input name="social_github" defaultValue={member?.social?.github ?? ""} placeholder="https://github.com/…" />
             </Field>
-            <Field label="Google Scholar URL">
-              <Input name="social_scholar" defaultValue={member?.social?.scholar ?? ""} placeholder="https://scholar.google.com/…" />
-            </Field>
-            <Field label="LinkedIn URL">
+            <Field label="LinkedIn">
               <Input name="social_linkedin" defaultValue={member?.social?.linkedin ?? ""} />
             </Field>
-            <Field label="Twitter / X URL">
-              <Input name="social_twitter" defaultValue={member?.social?.twitter ?? ""} />
+            <Field label="Facebook">
+              <Input name="social_facebook" defaultValue={member?.social?.facebook ?? ""} />
             </Field>
-            <Field label="Website URL">
-              <Input name="social_website" defaultValue={member?.social?.website ?? ""} />
+            <Field label="X / Twitter">
+              <Input name="social_x" defaultValue={member?.social?.x ?? member?.social?.twitter ?? ""} />
             </Field>
-            <Field label="ORCID URL">
+            <Field label="YouTube">
+              <Input name="social_youtube" defaultValue={member?.social?.youtube ?? ""} />
+            </Field>
+            <Field label="Telegram" hint="Handle or full URL">
+              <Input name="social_telegram" defaultValue={member?.social?.telegram ?? ""} placeholder="@handle" />
+            </Field>
+            <Field label="WhatsApp" hint="Phone number with country code or wa.me URL">
+              <Input name="social_whatsapp" defaultValue={member?.social?.whatsapp ?? ""} placeholder="+8801…" />
+            </Field>
+            <Field label="Google Scholar">
+              <Input name="social_scholar" defaultValue={member?.social?.scholar ?? ""} />
+            </Field>
+            <Field label="ORCID">
               <Input name="social_orcid" defaultValue={member?.social?.orcid ?? ""} />
+            </Field>
+            <Field label="Personal website">
+              <Input name="social_website" defaultValue={member?.social?.website ?? ""} />
             </Field>
           </div>
         </FormSection>
 
         <FormSection title="Display">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-3">
             <Field label="Sort order" hint="Lower numbers appear first.">
               <Input name="sort_order" type="number" defaultValue={member?.sort_order ?? 0} />
             </Field>
             <div className="flex items-end gap-3">
               <Switch id="is_active" checked={isActive} onCheckedChange={setIsActive} />
               <Label htmlFor="is_active" className="cursor-pointer">
+                Active
+              </Label>
+            </div>
+            <div className="flex items-end gap-3">
+              <Switch id="is_public" checked={isPublic} onCheckedChange={setIsPublic} />
+              <Label htmlFor="is_public" className="cursor-pointer">
                 Show on public site
               </Label>
             </div>
@@ -170,7 +227,7 @@ function Field({
     <div className="flex flex-col gap-1.5">
       <label className="text-sm font-medium">
         {label}
-        {required && <span className="ml-0.5 text-accent">*</span>}
+        {required && <span className="ml-0.5 text-primary">*</span>}
       </label>
       {hint && <p className="-mt-1 text-xs text-muted-foreground">{hint}</p>}
       {children}

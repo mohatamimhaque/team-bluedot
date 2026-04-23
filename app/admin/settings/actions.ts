@@ -26,7 +26,6 @@ export async function saveHero(formData: FormData) {
 
 export async function saveAbout(formData: FormData) {
   const supabase = await createClient()
-  // Preserve any existing `values` array from the current record
   const { data: existing } = await supabase
     .from("site_settings")
     .select("value")
@@ -59,11 +58,41 @@ export async function saveContact(formData: FormData) {
     location: String(formData.get("location") ?? ""),
     social: {
       github: String(formData.get("github") ?? ""),
-      scholar: String(formData.get("scholar") ?? ""),
       linkedin: String(formData.get("linkedin") ?? ""),
+      facebook: String(formData.get("facebook") ?? ""),
+      youtube: String(formData.get("youtube") ?? ""),
+      twitter: String(formData.get("twitter") ?? ""),
+      scholar: String(formData.get("scholar") ?? ""),
+      website: String(formData.get("website") ?? ""),
     },
   }
   const { error } = await supabase.from("site_settings").upsert({ key: "contact", value })
+  if (error) throw new Error(error.message)
+  revalidatePath("/")
+  revalidatePath("/about")
+  revalidatePath("/admin/settings")
+}
+
+export async function saveAchievements(formData: FormData) {
+  const supabase = await createClient()
+
+  const titles = formData.getAll("item_title").map((v) => String(v))
+  const details = formData.getAll("item_detail").map((v) => String(v))
+  const years = formData.getAll("item_year").map((v) => String(v))
+
+  const items: Array<{ title: string; detail: string; year: string }> = []
+  const count = Math.max(titles.length, details.length, years.length)
+  for (let i = 0; i < count; i++) {
+    const title = (titles[i] ?? "").trim()
+    const detail = (details[i] ?? "").trim()
+    const year = (years[i] ?? "").trim()
+    if (!title && !detail && !year) continue
+    items.push({ title, detail, year })
+  }
+
+  const { error } = await supabase
+    .from("site_settings")
+    .upsert({ key: "achievements", value: { items } })
   if (error) throw new Error(error.message)
   revalidatePath("/")
   revalidatePath("/about")

@@ -1,6 +1,6 @@
 "use client"
 
-import { useTransition } from "react"
+import { useState, useTransition } from "react"
 import Link from "next/link"
 import { Loader2, Save } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -20,10 +20,14 @@ export function MediaForm({
   action: (fd: FormData) => Promise<void>
 }) {
   const [pending, start] = useTransition()
+  const [mediaType, setMediaType] = useState<"image" | "video">(
+    (item?.media_type as "image" | "video") ?? "image",
+  )
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
+    fd.set("media_type", mediaType)
     start(async () => {
       try {
         await action(fd)
@@ -37,8 +41,51 @@ export function MediaForm({
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6">
       <FormCard>
-        <FormSection title="Image" description="JPEG, PNG, WebP up to 10MB.">
-          <ImageUpload name="image_url" value={item?.image_url} folder="media" aspect="aspect-[4/3] max-w-lg" />
+        <FormSection title="Type">
+          <div className="flex flex-wrap items-center gap-2">
+            {(["image", "video"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setMediaType(t)}
+                className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                  mediaType === t
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-input bg-background hover:bg-secondary"
+                }`}
+              >
+                {t === "image" ? "Image" : "Video"}
+              </button>
+            ))}
+          </div>
+        </FormSection>
+
+        <FormSection
+          title={mediaType === "video" ? "Video" : "Image"}
+          description={
+            mediaType === "video"
+              ? "Paste a YouTube, Facebook, or direct video URL. Optionally upload a thumbnail."
+              : "JPEG, PNG, or WebP up to 10MB."
+          }
+        >
+          {mediaType === "video" && (
+            <Field label="Video URL" hint="YouTube, Facebook, or .mp4">
+              <Input
+                name="video_url"
+                defaultValue={item?.video_url ?? ""}
+                placeholder="https://www.youtube.com/watch?v=…"
+                required
+              />
+            </Field>
+          )}
+          <Field label={mediaType === "video" ? "Thumbnail (optional)" : "Image"}>
+            <ImageUpload
+              name="image_url"
+              value={item?.image_url}
+              folder="media"
+              aspect="aspect-[4/3] max-w-lg"
+            />
+          </Field>
         </FormSection>
 
         <FormSection title="Details">
@@ -46,7 +93,7 @@ export function MediaForm({
             <Field label="Title">
               <Input name="title" defaultValue={item?.title ?? ""} />
             </Field>
-            <Field label="Category" hint="e.g. fieldwork, talks, studio">
+            <Field label="Category" hint="e.g. hackathon, field, workshop">
               <Input name="category" defaultValue={item?.category ?? "general"} />
             </Field>
             <Field label="Taken on">

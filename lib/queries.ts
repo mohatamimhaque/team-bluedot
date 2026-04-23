@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import type {
   AboutSettings,
+  AchievementsSettings,
   ContactSettings,
   EventItem,
   HeroSettings,
@@ -29,10 +30,15 @@ export async function getContact() {
   return getSetting<ContactSettings>("contact")
 }
 
-export async function getMembers(opts: { activeOnly?: boolean } = {}) {
+export async function getAchievements() {
+  return getSetting<AchievementsSettings>("achievements")
+}
+
+export async function getMembers(opts: { activeOnly?: boolean; publicOnly?: boolean } = {}) {
   const supabase = await createClient()
   let q = supabase.from("members").select("*").order("sort_order", { ascending: true })
   if (opts.activeOnly) q = q.eq("is_active", true)
+  if (opts.publicOnly) q = q.eq("is_public", true)
   const { data } = await q
   return (data ?? []) as Member[]
 }
@@ -92,10 +98,13 @@ export async function getEvents(opts: { upcomingOnly?: boolean; limit?: number }
   return (data ?? []) as EventItem[]
 }
 
-export async function getNews(opts: { limit?: number; publishedOnly?: boolean } = { publishedOnly: true }) {
+export async function getNews(
+  opts: { limit?: number; publishedOnly?: boolean; category?: string } = { publishedOnly: true },
+) {
   const supabase = await createClient()
   let q = supabase.from("news_posts").select("*").order("published_at", { ascending: false })
   if (opts.publishedOnly) q = q.eq("is_published", true)
+  if (opts.category) q = q.eq("category", opts.category)
   if (opts.limit) q = q.limit(opts.limit)
   const { data } = await q
   return (data ?? []) as NewsPost[]

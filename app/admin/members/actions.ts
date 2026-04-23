@@ -20,10 +20,23 @@ function parseList(input: FormDataEntryValue | null): string[] {
     .filter(Boolean)
 }
 
+const SOCIAL_KEYS = [
+  "github",
+  "scholar",
+  "linkedin",
+  "twitter",
+  "x",
+  "facebook",
+  "youtube",
+  "telegram",
+  "whatsapp",
+  "website",
+  "orcid",
+] as const
+
 function parseSocial(fd: FormData) {
-  const keys = ["github", "scholar", "linkedin", "twitter", "website", "orcid"] as const
   const out: Record<string, string> = {}
-  for (const k of keys) {
+  for (const k of SOCIAL_KEYS) {
     const v = fd.get(`social_${k}`)
     if (v && String(v).trim()) out[k] = String(v).trim()
   }
@@ -45,10 +58,14 @@ function buildPayload(fd: FormData) {
     email: String(fd.get("email") ?? "").trim() || null,
     photo_url: String(fd.get("photo_url") ?? "").trim() || null,
     bio: String(fd.get("bio") ?? "").trim() || null,
+    description: String(fd.get("description") ?? "").trim() || null,
+    education: String(fd.get("education") ?? "").trim() || null,
+    extracurricular: String(fd.get("extracurricular") ?? "").trim() || null,
     interests: parseList(fd.get("interests")),
     skills: parseList(fd.get("skills")),
     social: parseSocial(fd),
     is_active: fd.get("is_active") === "on",
+    is_public: fd.get("is_public") === "on",
     sort_order: Number.parseInt(String(fd.get("sort_order") ?? "0"), 10) || 0,
   }
 }

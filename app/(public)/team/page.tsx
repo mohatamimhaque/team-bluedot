@@ -1,29 +1,32 @@
 import Link from "next/link"
 import { getMembers } from "@/lib/queries"
 import { MemberAvatar } from "@/components/member-avatar"
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal"
+import { SocialIcons } from "@/components/social-links"
 
 export const metadata = {
   title: "Team",
-  description: "The researchers, engineers, and students that make up BlueDot.",
+  description: "The six students behind Team BlueDot — builders, researchers, and designers from Bangladesh.",
 }
 
-export default async function TeamPage() {
-  const members = await getMembers({ activeOnly: true })
+const ROLE_ORDER = [
+  "Team Lead",
+  "Co-Lead",
+  "Engineer",
+  "Researcher",
+  "Designer",
+  "Member",
+  "Mentor",
+  "Advisor",
+  "Alumni",
+]
 
-  // Group by role
+export default async function TeamPage() {
+  const members = await getMembers({ publicOnly: true, activeOnly: true })
+
   const groups = new Map<string, typeof members>()
-  const ROLE_ORDER = [
-    "Principal Investigator",
-    "Postdoc",
-    "Research Engineer",
-    "PhD Student",
-    "Masters Student",
-    "Visiting Researcher",
-    "Collaborator",
-    "Alumni",
-  ]
   for (const m of members) {
-    const key = m.role || "Team"
+    const key = m.role || "Member"
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key)!.push(m)
   }
@@ -37,55 +40,64 @@ export default async function TeamPage() {
   })
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-16 md:px-6 md:py-24">
-      <header className="max-w-3xl">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">The team</p>
-        <h1 className="mt-2 font-serif text-5xl leading-[1.05] tracking-tight md:text-6xl">
-          The people behind BlueDot.
-        </h1>
-        <p className="mt-5 text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
-          We&apos;re a distributed collective of researchers and engineers. Each of us brings a different lens —
-          physical sciences, social science, design, software — to the questions we work on.
-        </p>
-      </header>
+    <div className="container-page py-16 md:py-24">
+      <Reveal>
+        <header className="max-w-3xl">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[color:var(--neon)]">
+            The team
+          </p>
+          <h1 className="mt-2 font-serif text-5xl leading-[1.05] tracking-tight md:text-6xl">
+            The people behind <em className="italic">BlueDot</em>.
+          </h1>
+          <p className="mt-5 text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
+            A small team with big dreams — six students currently studying in Bangladesh, each bringing a different
+            lens: engineering, research, design, and science.
+          </p>
+        </header>
+      </Reveal>
 
       <div className="mt-16 flex flex-col gap-16">
         {sortedRoles.map((role) => {
           const group = groups.get(role)!
           return (
             <section key={role}>
-              <div className="mb-6 flex items-baseline justify-between border-b border-border/60 pb-3">
-                <h2 className="font-serif text-2xl tracking-tight">{role}</h2>
-                <span className="text-xs tabular-nums text-muted-foreground">
-                  {group.length} {group.length === 1 ? "member" : "members"}
-                </span>
-              </div>
-              <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              <Reveal>
+                <div className="mb-6 flex items-baseline justify-between border-b border-glass-border pb-3">
+                  <h2 className="font-serif text-2xl tracking-tight">{role}</h2>
+                  <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                    {group.length.toString().padStart(2, "0")} {group.length === 1 ? "member" : "members"}
+                  </span>
+                </div>
+              </Reveal>
+              <Stagger className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                 {group.map((m) => (
-                  <li key={m.id}>
-                    <Link href={`/team/${m.slug}`} className="group flex gap-4">
-                      <MemberAvatar member={m} className="h-20 w-20 shrink-0" />
-                      <div className="min-w-0">
-                        <p className="truncate font-serif text-xl leading-tight tracking-tight group-hover:text-accent">
-                          {m.full_name}
-                        </p>
-                        {m.title && <p className="mt-1 text-sm text-muted-foreground">{m.title}</p>}
+                  <StaggerItem key={m.id}>
+                    <article className="group glass flex gap-4 rounded-2xl border border-glass-border p-5 transition-all hover:neon-ring">
+                      <Link href={`/team/${m.slug}`} className="shrink-0">
+                        <MemberAvatar member={m} className="h-20 w-20" />
+                      </Link>
+                      <div className="min-w-0 flex-1">
+                        <Link href={`/team/${m.slug}`}>
+                          <p className="truncate font-serif text-xl leading-tight tracking-tight group-hover:text-primary">
+                            {m.full_name}
+                          </p>
+                        </Link>
+                        {m.title && <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{m.title}</p>}
                         {m.interests && m.interests.length > 0 && (
-                          <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
+                          <p className="mt-2 line-clamp-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                             {m.interests.slice(0, 3).join(" · ")}
                           </p>
                         )}
+                        <SocialIcons social={m.social} className="mt-3 gap-1.5" />
                       </div>
-                    </Link>
-                  </li>
+                    </article>
+                  </StaggerItem>
                 ))}
-              </ul>
+              </Stagger>
             </section>
           )
         })}
-        {members.length === 0 && (
-          <p className="text-sm text-muted-foreground">No team members yet.</p>
-        )}
+        {members.length === 0 && <p className="text-sm text-muted-foreground">No team members yet.</p>}
       </div>
     </div>
   )

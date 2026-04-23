@@ -3,6 +3,11 @@ export type SocialLinks = {
   scholar?: string
   linkedin?: string
   twitter?: string
+  x?: string
+  facebook?: string
+  youtube?: string
+  telegram?: string
+  whatsapp?: string
   website?: string
   orcid?: string
 }
@@ -17,10 +22,14 @@ export type Member = {
   email: string | null
   photo_url: string | null
   bio: string | null
+  description: string | null
+  education: string | null
+  extracurricular: string | null
   interests: string[] | null
   skills: string[] | null
   social: SocialLinks | null
   is_active: boolean
+  is_public: boolean
   sort_order: number
   created_at: string
   updated_at: string
@@ -70,6 +79,8 @@ export type EventItem = {
   updated_at: string
 }
 
+export type NewsCategory = "announcement" | "achievement" | "release" | "opportunity" | "update"
+
 export type NewsPost = {
   id: string
   slug: string
@@ -81,15 +92,20 @@ export type NewsPost = {
   is_published: boolean
   published_at: string
   tags: string[] | null
+  category: string | null
   created_at: string
   updated_at: string
 }
+
+export type MediaType = "image" | "video"
 
 export type MediaItem = {
   id: string
   title: string | null
   caption: string | null
   image_url: string
+  video_url: string | null
+  media_type: MediaType | string
   category: string | null
   taken_at: string | null
   sort_order: number
@@ -131,3 +147,6 @@ export type ContactSettings = {
   location: string
   social: SocialLinks
 }
+
+export type Achievement = { title: string; detail: string; year: string }
+export type AchievementsSettings = { items: Achievement[] }
