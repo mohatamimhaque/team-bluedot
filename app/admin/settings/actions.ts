@@ -6,34 +6,47 @@ import { revalidatePath } from "next/cache"
 export async function saveHero(formData: FormData) {
   const supabase = await createClient()
   const value = {
-    title: (formData.get("title") as string) || "BlueDot",
-    tagline: (formData.get("tagline") as string) || "",
-    subtitle: (formData.get("subtitle") as string) || "",
+    title: String(formData.get("title") ?? "BlueDot"),
+    tagline: String(formData.get("tagline") ?? ""),
+    subtitle: String(formData.get("subtitle") ?? ""),
     cta_primary: {
-      label: (formData.get("cta_primary_label") as string) || "Meet the team",
-      href: (formData.get("cta_primary_href") as string) || "/team",
+      label: String(formData.get("cta_primary_label") ?? "Meet the team"),
+      href: String(formData.get("cta_primary_href") ?? "/team"),
     },
     cta_secondary: {
-      label: (formData.get("cta_secondary_label") as string) || "See our work",
-      href: (formData.get("cta_secondary_href") as string) || "/projects",
+      label: String(formData.get("cta_secondary_label") ?? "See our work"),
+      href: String(formData.get("cta_secondary_href") ?? "/projects"),
     },
   }
-  await supabase.from("site_settings").upsert({ key: "hero", value })
+  const { error } = await supabase.from("site_settings").upsert({ key: "hero", value })
+  if (error) throw new Error(error.message)
   revalidatePath("/")
   revalidatePath("/admin/settings")
 }
 
 export async function saveAbout(formData: FormData) {
   const supabase = await createClient()
-  const value = {
-    headline: (formData.get("headline") as string) || "",
-    body: (formData.get("body") as string) || "",
-    values: [],
+  // Preserve any existing `values` array from the current record
+  const { data: existing } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "about")
+    .maybeSingle()
+  const existingValues =
+    (existing?.value as { values?: unknown[] } | null | undefined)?.values ?? []
+
+  const value: {
+    headline: string
+    body: string
+    values: unknown[]
+  } = {
+    headline: String(formData.get("headline") ?? ""),
+    body: String(formData.get("body") ?? ""),
+    values: existingValues,
   }
-  // Preserve existing values array
-  const { data: existing } = await supabase.from("site_settings").select("value").eq("key", "about").maybeSingle()
-  if (existing?.value?.values) value.values = existing.value.values
-  await supabase.from("site_settings").upsert({ key: "about", value })
+
+  const { error } = await supabase.from("site_settings").upsert({ key: "about", value })
+  if (error) throw new Error(error.message)
   revalidatePath("/")
   revalidatePath("/about")
   revalidatePath("/admin/settings")
@@ -42,15 +55,16 @@ export async function saveAbout(formData: FormData) {
 export async function saveContact(formData: FormData) {
   const supabase = await createClient()
   const value = {
-    email: (formData.get("email") as string) || "",
-    location: (formData.get("location") as string) || "",
+    email: String(formData.get("email") ?? ""),
+    location: String(formData.get("location") ?? ""),
     social: {
-      github: (formData.get("github") as string) || "",
-      scholar: (formData.get("scholar") as string) || "",
-      linkedin: (formData.get("linkedin") as string) || "",
+      github: String(formData.get("github") ?? ""),
+      scholar: String(formData.get("scholar") ?? ""),
+      linkedin: String(formData.get("linkedin") ?? ""),
     },
   }
-  await supabase.from("site_settings").upsert({ key: "contact", value })
+  const { error } = await supabase.from("site_settings").upsert({ key: "contact", value })
+  if (error) throw new Error(error.message)
   revalidatePath("/")
   revalidatePath("/about")
   revalidatePath("/admin/settings")

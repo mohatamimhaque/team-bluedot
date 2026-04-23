@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { ImageUpload } from "@/components/admin/image-upload"
 import { FormCard, FormSection } from "@/components/admin/form-card"
 import { toast } from "sonner"
+import { isNextControlFlowError } from "@/lib/is-redirect-error"
 import type { Member, Project } from "@/lib/types"
 
 const STATUS_OPTIONS = ["active", "completed", "archived"]
@@ -37,6 +38,7 @@ export function ProjectForm({
       try {
         await action(fd)
       } catch (err) {
+        if (isNextControlFlowError(err)) throw err
         toast.error(err instanceof Error ? err.message : "Could not save")
       }
     })

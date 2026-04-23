@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch"
 import { ImageUpload } from "@/components/admin/image-upload"
 import { FormCard, FormSection } from "@/components/admin/form-card"
 import { toast } from "sonner"
+import { isNextControlFlowError } from "@/lib/is-redirect-error"
 import type { EventItem } from "@/lib/types"
 
 const TYPE_OPTIONS = ["meetup", "workshop", "conference", "open-house", "talk", "other"]
@@ -42,6 +43,7 @@ export function EventForm({
       try {
         await action(fd)
       } catch (err) {
+        if (isNextControlFlowError(err)) throw err
         toast.error(err instanceof Error ? err.message : "Could not save")
       }
     })

@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { ImageUpload } from "@/components/admin/image-upload"
 import { FormCard, FormSection } from "@/components/admin/form-card"
 import { toast } from "sonner"
+import { isNextControlFlowError } from "@/lib/is-redirect-error"
 import type { MediaItem } from "@/lib/types"
 
 export function MediaForm({
@@ -27,6 +28,7 @@ export function MediaForm({
       try {
         await action(fd)
       } catch (err) {
+        if (isNextControlFlowError(err)) throw err
         toast.error(err instanceof Error ? err.message : "Could not save")
       }
     })

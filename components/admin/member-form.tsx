@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch"
 import { ImageUpload } from "@/components/admin/image-upload"
 import { FormCard, FormSection } from "@/components/admin/form-card"
 import { toast } from "sonner"
+import { isNextControlFlowError } from "@/lib/is-redirect-error"
 import type { Member } from "@/lib/types"
 
 const ROLE_OPTIONS = [
@@ -43,6 +44,7 @@ export function MemberForm({
       try {
         await action(fd)
       } catch (err) {
+        if (isNextControlFlowError(err)) throw err
         toast.error(err instanceof Error ? err.message : "Could not save")
       }
     })
