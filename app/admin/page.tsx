@@ -5,6 +5,7 @@ import {
   FolderKanban,
   CalendarDays,
   Newspaper,
+  Link2,
   MessageSquare,
   ImageIcon,
   ShieldCheck,
@@ -17,11 +18,12 @@ export const metadata = { title: "Dashboard" }
 
 async function getCounts() {
   const supabase = await createClient()
-  const [members, projects, events, news, media, unread] = await Promise.all([
+  const [members, projects, events, news, newsLinks, media, unread] = await Promise.all([
     supabase.from("members").select("id", { count: "exact", head: true }),
     supabase.from("projects").select("id", { count: "exact", head: true }),
     supabase.from("events").select("id", { count: "exact", head: true }),
     supabase.from("news_posts").select("id", { count: "exact", head: true }),
+    supabase.from("news_links").select("id", { count: "exact", head: true }),
     supabase.from("media_items").select("id", { count: "exact", head: true }),
     supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("is_read", false),
   ])
@@ -30,6 +32,7 @@ async function getCounts() {
     projects: projects.count ?? 0,
     events: events.count ?? 0,
     news: news.count ?? 0,
+    newsLinks: newsLinks.count ?? 0,
     media: media.count ?? 0,
     unread: unread.count ?? 0,
   }
@@ -70,6 +73,7 @@ export default async function AdminDashboardPage() {
     { label: "Projects", count: counts.projects, href: "/admin/projects", icon: FolderKanban },
     { label: "Events", count: counts.events, href: "/admin/events", icon: CalendarDays },
     { label: "News posts", count: counts.news, href: "/admin/news", icon: Newspaper },
+    { label: "News links", count: counts.newsLinks, href: "/admin/news-links", icon: Link2 },
     { label: "Media items", count: counts.media, href: "/admin/media", icon: ImageIcon },
     { label: "Unread messages", count: counts.unread, href: "/admin/messages", icon: MessageSquare, accent: true },
   ]

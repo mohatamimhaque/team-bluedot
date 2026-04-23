@@ -5,11 +5,13 @@ import type {
   BrandingSettings,
   ContactSettings,
   EventItem,
+  FeaturesSettings,
   HeroSettings,
   MediaItem,
   Member,
   NavItem,
   NavSettings,
+  NewsLink,
   NewsPost,
   Project,
   ProjectWithMembers,
@@ -188,6 +190,35 @@ export async function getNewsBySlug(slug: string) {
   const supabase = await createClient()
   const { data } = await supabase.from("news_posts").select("*").eq("slug", slug).maybeSingle()
   return (data ?? null) as NewsPost | null
+}
+
+export async function getFeatures(): Promise<FeaturesSettings> {
+  const v = await getSetting<FeaturesSettings>("features")
+  return {
+    news_links_enabled: v?.news_links_enabled !== false,
+  }
+}
+
+export async function getNewsLinks(
+  opts: { visibleOnly?: boolean; limit?: number } = {},
+): Promise<NewsLink[]> {
+  const supabase = await createClient()
+  let q = supabase
+    .from("news_links")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("published_on", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false })
+  if (opts.visibleOnly) q = q.eq("is_visible", true)
+  if (opts.limit) q = q.limit(opts.limit)
+  const { data } = await q
+  return (data ?? []) as NewsLink[]
+}
+
+export async function getNewsLinkById(id: string): Promise<NewsLink | null> {
+  const supabase = await createClient()
+  const { data } = await supabase.from("news_links").select("*").eq("id", id).maybeSingle()
+  return (data ?? null) as NewsLink | null
 }
 
 export async function getMedia(opts: { category?: string; limit?: number } = {}) {

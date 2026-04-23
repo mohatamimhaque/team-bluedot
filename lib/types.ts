@@ -171,3 +171,20 @@ export type NavItem = {
 export type NavSettings = {
   items: NavItem[]
 }
+
+export type NewsLink = {
+  id: string
+  title: string
+  url: string
+  source: string | null
+  description: string | null
+  published_on: string | null
+  is_visible: boolean
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+
+export type FeaturesSettings = {
+  news_links_enabled?: boolean
+}

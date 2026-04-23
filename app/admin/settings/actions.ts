@@ -114,6 +114,19 @@ export async function saveNav(formData: FormData) {
   revalidatePath("/admin/settings")
 }
 
+export async function saveFeatures(formData: FormData) {
+  const supabase = await createClient()
+  const value = {
+    news_links_enabled: formData.get("news_links_enabled") === "on",
+  }
+  const { error } = await supabase.from("site_settings").upsert({ key: "features", value })
+  if (error) throw new Error(error.message)
+  revalidatePath("/", "layout")
+  revalidatePath("/news")
+  revalidatePath("/admin/settings")
+  revalidatePath("/admin/news-links")
+}
+
 export async function saveMemberPermissions(formData: FormData) {
   const supabase = await createClient()
   const selected = formData.getAll("field").map(String)
