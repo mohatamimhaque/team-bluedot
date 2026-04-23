@@ -5,8 +5,10 @@ import { ArrowLeft, ArrowUpRight, Github, FileText, Globe, PlayCircle } from "lu
 import { MemberAvatar } from "@/components/member-avatar"
 import { Markdown } from "@/components/markdown"
 import { Reveal } from "@/components/motion/reveal"
+import { GithubReadme } from "@/components/github-readme"
 import { getProjectBySlug } from "@/lib/queries"
 import { formatShortDate } from "@/lib/format"
+import { Suspense } from "react"
 
 type Params = Promise<{ slug: string }>
 
@@ -91,6 +93,16 @@ export default async function ProjectPage({ params }: { params: Params }) {
             <Markdown source={project.description} />
           </section>
         </Reveal>
+      )}
+
+      {project.links?.github && (
+        <Suspense
+          fallback={
+            <div className="mt-12 h-40 animate-pulse rounded-2xl border border-glass-border bg-secondary/30" />
+          }
+        >
+          <GithubReadme url={project.links.github} />
+        </Suspense>
       )}
 
       {project.tags && project.tags.length > 0 && (

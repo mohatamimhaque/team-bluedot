@@ -2,15 +2,22 @@ import Link from "next/link"
 import { getNews } from "@/lib/queries"
 import { formatShortDate } from "@/lib/format"
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal"
-import { newsCategoryLabel } from "@/lib/news-categories"
+import { NEWS_CATEGORIES, newsCategoryLabel } from "@/lib/news-categories"
+import { cn } from "@/lib/utils"
 
 export const metadata = {
   title: "News",
   description: "Announcements, achievements, releases and opportunities from Team BlueDot.",
 }
 
-export default async function NewsPage() {
-  const posts = await getNews({ publishedOnly: true })
+type SearchParams = Promise<{ category?: string }>
+
+export default async function NewsPage({ searchParams }: { searchParams: SearchParams }) {
+  const { category } = await searchParams
+  const selected =
+    category && NEWS_CATEGORIES.some((c) => c.value === category) ? category : undefined
+
+  const posts = await getNews({ publishedOnly: true, category: selected })
 
   return (
     <div className="container-page max-w-3xl py-16 md:py-24">
@@ -26,7 +33,23 @@ export default async function NewsPage() {
         </header>
       </Reveal>
 
-      <Stagger className="mt-12 flex flex-col divide-y divide-glass-border border-y border-glass-border">
+      <Reveal delay={0.05}>
+        <nav
+          aria-label="Filter news by category"
+          className="mt-8 flex flex-wrap items-center gap-2 border-b border-glass-border pb-6"
+        >
+          <FilterLink href="/news" active={!selected}>
+            All
+          </FilterLink>
+          {NEWS_CATEGORIES.map((c) => (
+            <FilterLink key={c.value} href={`/news?category=${c.value}`} active={selected === c.value}>
+              {c.label}
+            </FilterLink>
+          ))}
+        </nav>
+      </Reveal>
+
+      <Stagger className="mt-4 flex flex-col divide-y divide-glass-border border-b border-glass-border">
         {posts.map((p) => (
           <StaggerItem key={p.id}>
             <Link href={`/news/${p.slug}`} className="group flex flex-col gap-2 py-8">
@@ -61,10 +84,38 @@ export default async function NewsPage() {
         ))}
         {posts.length === 0 && (
           <StaggerItem>
-            <p className="py-8 text-sm text-muted-foreground">No posts yet.</p>
+            <p className="py-10 text-sm text-muted-foreground">
+              {selected
+                ? `No posts under “${newsCategoryLabel(selected)}” yet.`
+                : "No posts yet."}
+            </p>
           </StaggerItem>
         )}
       </Stagger>
     </div>
+  )
+}
+
+function FilterLink({
+  href,
+  active,
+  children,
+}: {
+  href: string
+  active: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-widest transition-colors",
+        active
+          ? "border-[color:var(--neon)]/70 bg-[color:var(--neon)]/10 text-[color:var(--neon)]"
+          : "border-glass-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
+      )}
+    >
+      {children}
+    </Link>
   )
 }

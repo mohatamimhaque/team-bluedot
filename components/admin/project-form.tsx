@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
 import { ImageUpload } from "@/components/admin/image-upload"
 import { FormCard, FormSection } from "@/components/admin/form-card"
 import { toast } from "sonner"
@@ -28,12 +30,15 @@ export function ProjectForm({
 }) {
   const [pending, start] = useTransition()
   const [members, setMembers] = useState<Set<string>>(new Set(selectedMemberIds))
+  const [isFeatured, setIsFeatured] = useState<boolean>(project?.is_featured ?? false)
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     fd.delete("member_ids")
     for (const id of members) fd.append("member_ids", id)
+    if (isFeatured) fd.set("is_featured", "on")
+    else fd.delete("is_featured")
     start(async () => {
       try {
         await action(fd)
@@ -71,6 +76,15 @@ export function ProjectForm({
             <Field label="Sort order">
               <Input name="sort_order" type="number" defaultValue={project?.sort_order ?? 0} />
             </Field>
+            <div className="flex items-end gap-3 md:col-span-2">
+              <Switch id="is_featured" checked={isFeatured} onCheckedChange={setIsFeatured} />
+              <Label htmlFor="is_featured" className="cursor-pointer">
+                Featured
+                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                  Highlight this project on the Home and Projects pages.
+                </span>
+              </Label>
+            </div>
             <Field label="Started on">
               <Input name="started_on" type="date" defaultValue={project?.started_on ?? ""} />
             </Field>

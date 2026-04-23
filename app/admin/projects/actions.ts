@@ -45,6 +45,7 @@ function buildPayload(fd: FormData) {
     started_on: String(fd.get("started_on") ?? "").trim() || null,
     ended_on: String(fd.get("ended_on") ?? "").trim() || null,
     sort_order: Number.parseInt(String(fd.get("sort_order") ?? "0"), 10) || 0,
+    is_featured: String(fd.get("is_featured") ?? "") === "on",
   }
 }
 

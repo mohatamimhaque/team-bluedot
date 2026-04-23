@@ -9,9 +9,11 @@ export const metadata = {
 
 export default async function ProjectsPage() {
   const projects = await getProjects()
-  const active = projects.filter((p) => p.status === "active")
-  const completed = projects.filter((p) => p.status === "completed")
-  const archived = projects.filter((p) => p.status !== "active" && p.status !== "completed")
+  const featured = projects.filter((p) => p.is_featured)
+  const rest = projects.filter((p) => !p.is_featured)
+  const active = rest.filter((p) => p.status === "active")
+  const completed = rest.filter((p) => p.status === "completed")
+  const archived = rest.filter((p) => p.status !== "active" && p.status !== "completed")
 
   return (
     <div className="container-page py-16 md:py-24">
@@ -30,6 +32,7 @@ export default async function ProjectsPage() {
         </header>
       </Reveal>
 
+      {featured.length > 0 && <Section title="Featured" items={featured} />}
       <Section title="Active" items={active} />
       <Section title="Completed" items={completed} />
       {archived.length > 0 && <Section title="Archived" items={archived} />}

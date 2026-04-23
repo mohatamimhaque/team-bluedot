@@ -118,10 +118,15 @@ export async function getMemberBySlug(slug: string) {
   return (data ?? null) as Member | null
 }
 
-export async function getProjects(opts: { limit?: number; status?: string } = {}) {
+export async function getProjects(opts: { limit?: number; status?: string; featuredOnly?: boolean } = {}) {
   const supabase = await createClient()
-  let q = supabase.from("projects").select("*").order("sort_order", { ascending: true })
+  let q = supabase
+    .from("projects")
+    .select("*")
+    .order("is_featured", { ascending: false })
+    .order("sort_order", { ascending: true })
   if (opts.status) q = q.eq("status", opts.status)
+  if (opts.featuredOnly) q = q.eq("is_featured", true)
   if (opts.limit) q = q.limit(opts.limit)
   const { data } = await q
   return (data ?? []) as Project[]

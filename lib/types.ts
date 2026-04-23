@@ -58,6 +58,7 @@ export type Project = {
   started_on: string | null
   ended_on: string | null
   sort_order: number
+  is_featured: boolean
   created_at: string
   updated_at: string
 }
