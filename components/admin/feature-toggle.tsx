@@ -40,7 +40,7 @@ export function FeatureToggle({
 
   const trackBase = size === "sm" ? "h-5 w-9" : "h-6 w-11"
   const thumbBase = size === "sm" ? "h-4 w-4" : "h-5 w-5"
-  const thumbTranslate = size === "sm" ? "peer-checked:translate-x-4" : "peer-checked:translate-x-5"
+  const thumbOn = size === "sm" ? "translate-x-4" : "translate-x-5"
 
   return (
     <label
@@ -87,8 +87,7 @@ export function FeatureToggle({
           className={cn(
             "absolute left-0.5 top-0.5 rounded-full bg-background shadow transition-transform",
             thumbBase,
-            thumbTranslate,
-            optimistic && (size === "sm" ? "translate-x-4" : "translate-x-5"),
+            optimistic && thumbOn,
           )}
         />
       </span>

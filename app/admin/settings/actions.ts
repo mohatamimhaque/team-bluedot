@@ -115,32 +115,8 @@ export async function saveNav(formData: FormData) {
   revalidatePath("/admin/settings")
 }
 
-export async function saveFeatures(formData: FormData) {
-  const supabase = await createClient()
-
-  const featureValues: Record<string, boolean> = {}
-  for (const f of TOGGLEABLE_FEATURES) {
-    featureValues[f.key] = formData.get(f.key) === "on"
-  }
-
-  const pageValues: Record<string, boolean> = {}
-  for (const p of TOGGLEABLE_PAGES) {
-    pageValues[p.key] = formData.get(`page_${p.key}`) === "on"
-  }
-
-  const value = {
-    ...featureValues,
-    pages: pageValues,
-  }
-  const { error } = await supabase.from("site_settings").upsert({ key: "features", value })
-  if (error) throw new Error(error.message)
-
-  revalidatePath("/", "layout")
-  revalidatePath("/admin", "layout")
-}
-
 /**
- * Toggle a single flag without needing the whole form. Used by dashboard quick-toggles.
+ * Toggle a single feature flag. Used by the dashboard + settings quick-toggles.
  * `scope` is either "feature" (top-level key) or "page" (nested under pages.*).
  */
 export async function setFeatureFlag(formData: FormData) {

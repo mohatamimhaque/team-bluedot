@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { FormCard, FormSection } from "@/components/admin/form-card"
+import { isNextControlFlowError } from "@/lib/is-redirect-error"
 import type { NewsLink } from "@/lib/types"
 
 export function NewsLinkForm({
@@ -32,6 +33,7 @@ export function NewsLinkForm({
       try {
         await action(fd)
       } catch (err) {
+        if (isNextControlFlowError(err)) throw err
         setError(err instanceof Error ? err.message : "Something went wrong")
       }
     })
