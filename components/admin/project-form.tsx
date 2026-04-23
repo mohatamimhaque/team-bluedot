@@ -81,8 +81,13 @@ export function ProjectForm({
           <Field label="Summary" hint="One sentence, shown in cards.">
             <Textarea name="summary" rows={2} defaultValue={project?.summary ?? ""} />
           </Field>
-          <Field label="Description" hint="Full description, shown on the project page.">
-            <Textarea name="description" rows={6} defaultValue={project?.description ?? ""} />
+          <Field label="Description" hint="Markdown supported. Shown on the project page.">
+            <Textarea
+              name="description"
+              rows={8}
+              defaultValue={project?.description ?? ""}
+              className="font-mono text-sm"
+            />
           </Field>
           <Field label="Tags" hint="Comma or newline separated.">
             <Input name="tags" defaultValue={(project?.tags ?? []).join(", ")} />

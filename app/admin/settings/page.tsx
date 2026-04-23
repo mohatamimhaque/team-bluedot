@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
-import { saveHero, saveAbout, saveContact } from "./actions"
+import { AchievementsEditor } from "@/components/admin/achievements-editor"
+import { saveHero, saveAbout, saveContact, saveAchievements } from "./actions"
 
 export const metadata = { title: "Site settings — Admin" }
 
@@ -20,7 +21,21 @@ type AboutValue = { headline?: string; body?: string; values?: unknown[] }
 type ContactValue = {
   email?: string
   location?: string
-  social?: { github?: string; scholar?: string; linkedin?: string }
+  social?: {
+    github?: string
+    linkedin?: string
+    facebook?: string
+    youtube?: string
+    twitter?: string
+    x?: string
+    telegram?: string
+    whatsapp?: string
+    scholar?: string
+    website?: string
+  }
+}
+type AchievementsValue = {
+  items?: { title?: string; detail?: string; year?: string }[]
 }
 
 export default async function AdminSettingsPage() {
@@ -30,17 +45,19 @@ export default async function AdminSettingsPage() {
     hero?: HeroValue
     about?: AboutValue
     contact?: ContactValue
+    achievements?: AchievementsValue
   }
   const hero = settings.hero ?? {}
   const about = settings.about ?? {}
   const contact = settings.contact ?? {}
+  const achievements = settings.achievements ?? {}
 
   return (
     <div className="flex flex-col gap-8">
       <AdminPageHeader
         eyebrow="Configuration"
         title="Site settings"
-        description="Headline copy and contact info shown across the public site."
+        description="Copy and content shown across the public site."
       />
 
       <form action={saveHero}>
@@ -56,7 +73,7 @@ export default async function AdminSettingsPage() {
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="subtitle">Subtitle</Label>
-              <Textarea id="subtitle" name="subtitle" rows={2} defaultValue={hero.subtitle ?? ""} />
+              <Textarea id="subtitle" name="subtitle" rows={3} defaultValue={hero.subtitle ?? ""} />
             </div>
           </FormSection>
 
@@ -102,8 +119,14 @@ export default async function AdminSettingsPage() {
               <Input id="headline" name="headline" defaultValue={about.headline ?? ""} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="body">Body</Label>
-              <Textarea id="body" name="body" rows={5} defaultValue={about.body ?? ""} />
+              <Label htmlFor="body">Body (Markdown supported)</Label>
+              <Textarea
+                id="body"
+                name="body"
+                rows={8}
+                defaultValue={about.body ?? ""}
+                className="font-mono text-sm"
+              />
             </div>
             <div className="flex justify-end">
               <Button type="submit">Save about</Button>
@@ -113,7 +136,7 @@ export default async function AdminSettingsPage() {
       </form>
 
       <form action={saveContact}>
-        <FormCard title="Contact & social" description="Email, location, and social links in the footer.">
+        <FormCard title="Contact & social" description="Email, location, and the social links in the footer and footer CTA.">
           <FormSection title="Details">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="flex flex-col gap-1.5">
@@ -124,21 +147,59 @@ export default async function AdminSettingsPage() {
                 <Label htmlFor="location">Location</Label>
                 <Input id="location" name="location" defaultValue={contact.location ?? ""} />
               </div>
+            </div>
+          </FormSection>
+          <FormSection title="Social links" description="Only filled links will be shown on the public site.">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="facebook">Facebook URL</Label>
+                <Input id="facebook" name="facebook" defaultValue={contact.social?.facebook ?? ""} />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="youtube">YouTube URL</Label>
+                <Input id="youtube" name="youtube" defaultValue={contact.social?.youtube ?? ""} />
+              </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="github">GitHub URL</Label>
                 <Input id="github" name="github" defaultValue={contact.social?.github ?? ""} />
               </div>
               <div className="flex flex-col gap-1.5">
+                <Label htmlFor="linkedin">LinkedIn URL</Label>
+                <Input id="linkedin" name="linkedin" defaultValue={contact.social?.linkedin ?? ""} />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="twitter">X / Twitter URL</Label>
+                <Input
+                  id="twitter"
+                  name="twitter"
+                  defaultValue={contact.social?.twitter ?? contact.social?.x ?? ""}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
                 <Label htmlFor="scholar">Google Scholar URL</Label>
                 <Input id="scholar" name="scholar" defaultValue={contact.social?.scholar ?? ""} />
               </div>
-              <div className="flex flex-col gap-1.5 md:col-span-2">
-                <Label htmlFor="linkedin">LinkedIn URL</Label>
-                <Input id="linkedin" name="linkedin" defaultValue={contact.social?.linkedin ?? ""} />
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="website">Website URL</Label>
+                <Input id="website" name="website" defaultValue={contact.social?.website ?? ""} />
               </div>
             </div>
             <div className="flex justify-end">
               <Button type="submit">Save contact</Button>
+            </div>
+          </FormSection>
+        </FormCard>
+      </form>
+
+      <form action={saveAchievements}>
+        <FormCard
+          title="Achievements"
+          description="Awards, recognitions, and notable mentions. Shown on the home page."
+        >
+          <FormSection title="Items">
+            <AchievementsEditor initial={achievements.items ?? []} />
+            <div className="flex justify-end">
+              <Button type="submit">Save achievements</Button>
             </div>
           </FormSection>
         </FormCard>

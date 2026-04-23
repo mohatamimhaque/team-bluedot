@@ -47,6 +47,11 @@ export default async function AdminMembersPage() {
                         Inactive
                       </span>
                     )}
+                    {m.is_public === false && (
+                      <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+                        Hidden
+                      </span>
+                    )}
                   </div>
                   <p className="truncate text-xs text-muted-foreground">
                     {m.role}

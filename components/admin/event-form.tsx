@@ -92,8 +92,13 @@ export function EventForm({
               </Label>
             </div>
           </div>
-          <Field label="Description">
-            <Textarea name="description" rows={5} defaultValue={event?.description ?? ""} />
+          <Field label="Description" hint="Markdown supported.">
+            <Textarea
+              name="description"
+              rows={6}
+              defaultValue={event?.description ?? ""}
+              className="font-mono text-sm"
+            />
           </Field>
         </FormSection>
 

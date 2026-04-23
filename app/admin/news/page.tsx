@@ -12,7 +12,7 @@ export default async function AdminNewsListPage() {
   const supabase = await createClient()
   const { data } = await supabase
     .from("news_posts")
-    .select("id, title, slug, is_published, published_at, tags")
+    .select("id, title, slug, category, is_published, published_at, tags")
     .order("published_at", { ascending: false })
 
   const posts = data ?? []
@@ -37,6 +37,7 @@ export default async function AdminNewsListPage() {
           <thead className="border-b border-border/60 bg-secondary/40 text-left">
             <tr>
               <th className="px-4 py-3 font-medium">Title</th>
+              <th className="px-4 py-3 font-medium">Category</th>
               <th className="px-4 py-3 font-medium">Published</th>
               <th className="px-4 py-3 font-medium">Status</th>
               <th className="px-4 py-3 text-right font-medium">Actions</th>
@@ -45,7 +46,7 @@ export default async function AdminNewsListPage() {
           <tbody>
             {posts.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-10 text-center text-sm text-muted-foreground">
+                <td colSpan={5} className="px-4 py-10 text-center text-sm text-muted-foreground">
                   No posts yet.
                 </td>
               </tr>
@@ -58,6 +59,7 @@ export default async function AdminNewsListPage() {
                   </Link>
                   <div className="text-xs text-muted-foreground">/{p.slug}</div>
                 </td>
+                <td className="px-4 py-3 text-xs capitalize text-muted-foreground">{p.category ?? "announcement"}</td>
                 <td className="px-4 py-3 tabular-nums text-muted-foreground">{formatShortDate(p.published_at)}</td>
                 <td className="px-4 py-3">
                   <span
