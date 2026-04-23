@@ -55,6 +55,32 @@ export async function getAchievements() {
   return getSetting<AchievementsSettings>("achievements")
 }
 
+export async function getMemberPermissions(): Promise<string[]> {
+  const v = await getSetting<{ allowed?: string[] }>("member_permissions")
+  if (Array.isArray(v?.allowed)) return v!.allowed.filter((x) => typeof x === "string")
+  return [
+    "photo_url",
+    "bio",
+    "description",
+    "education",
+    "extracurricular",
+    "interests",
+    "skills",
+    "title",
+    "affiliation",
+    "social_github",
+    "social_facebook",
+    "social_linkedin",
+    "social_youtube",
+    "social_twitter",
+    "social_scholar",
+    "social_website",
+    "social_orcid",
+    "social_telegram",
+    "social_whatsapp",
+  ]
+}
+
 export async function getBranding(): Promise<BrandingSettings> {
   const v = await getSetting<Partial<BrandingSettings>>("branding")
   return {

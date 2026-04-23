@@ -31,6 +31,9 @@ export type Member = {
   is_active: boolean
   is_public: boolean
   sort_order: number
+  user_id?: string | null
+  must_change_password?: boolean
+  editable_fields?: { allowed: string[] } | string[] | null
   created_at: string
   updated_at: string
 }

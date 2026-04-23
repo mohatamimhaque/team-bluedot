@@ -8,8 +8,17 @@ import { Button } from "@/components/ui/button"
 import { AchievementsEditor } from "@/components/admin/achievements-editor"
 import { NavEditor } from "@/components/admin/nav-editor"
 import { ImageUpload } from "@/components/admin/image-upload"
-import { saveHero, saveAbout, saveContact, saveAchievements, saveBranding, saveNav } from "./actions"
-import { getBranding, getNav } from "@/lib/queries"
+import { PermissionsEditor } from "@/components/admin/permissions-editor"
+import {
+  saveHero,
+  saveAbout,
+  saveContact,
+  saveAchievements,
+  saveBranding,
+  saveNav,
+  saveMemberPermissions,
+} from "./actions"
+import { getBranding, getNav, getMemberPermissions } from "@/lib/queries"
 
 export const metadata = { title: "Site settings — Admin" }
 
@@ -55,7 +64,11 @@ export default async function AdminSettingsPage() {
   const contact = settings.contact ?? {}
   const achievements = settings.achievements ?? {}
 
-  const [branding, nav] = await Promise.all([getBranding(), getNav()])
+  const [branding, nav, memberPermissions] = await Promise.all([
+    getBranding(),
+    getNav(),
+    getMemberPermissions(),
+  ])
 
   return (
     <div className="flex flex-col gap-8">
@@ -243,6 +256,20 @@ export default async function AdminSettingsPage() {
             </div>
             <div className="flex justify-end">
               <Button type="submit">Save contact</Button>
+            </div>
+          </FormSection>
+        </FormCard>
+      </form>
+
+      <form action={saveMemberPermissions}>
+        <FormCard
+          title="Member permissions"
+          description="Which fields signed-in members are allowed to edit on their own profile. Individual members can also have custom overrides on their member page."
+        >
+          <FormSection title="Allowed fields">
+            <PermissionsEditor initial={memberPermissions} />
+            <div className="flex justify-end">
+              <Button type="submit">Save permissions</Button>
             </div>
           </FormSection>
         </FormCard>

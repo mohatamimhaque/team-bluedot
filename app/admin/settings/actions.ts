@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
+import { normalizeAllowed } from "@/lib/permissions"
 
 export async function saveHero(formData: FormData) {
   const supabase = await createClient()
@@ -111,6 +112,18 @@ export async function saveNav(formData: FormData) {
   if (error) throw new Error(error.message)
   revalidatePath("/", "layout")
   revalidatePath("/admin/settings")
+}
+
+export async function saveMemberPermissions(formData: FormData) {
+  const supabase = await createClient()
+  const selected = formData.getAll("field").map(String)
+  const allowed = normalizeAllowed(selected)
+  const { error } = await supabase
+    .from("site_settings")
+    .upsert({ key: "member_permissions", value: { allowed } })
+  if (error) throw new Error(error.message)
+  revalidatePath("/admin/settings")
+  revalidatePath("/account/profile")
 }
 
 export async function saveAchievements(formData: FormData) {
