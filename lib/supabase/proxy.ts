@@ -28,7 +28,8 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname
 
-  // Protect /admin/* — everything except the login page itself
+  // Protect /admin/* — redirect anonymous visitors to the login page.
+  // Role gating (admin vs member) is enforced in the /admin layout via requireAdmin().
   if (pathname.startsWith("/admin") && !user) {
     const url = request.nextUrl.clone()
     url.pathname = "/auth/login"
@@ -36,10 +37,19 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  // If a logged-in user visits /auth/login, send them to admin
+  // Protect /account/* — members must be signed in.
+  if (pathname.startsWith("/account") && !user) {
+    const url = request.nextUrl.clone()
+    url.pathname = "/auth/login"
+    url.searchParams.set("next", pathname)
+    return NextResponse.redirect(url)
+  }
+
+  // If a logged-in user visits /auth/login, route them by role via /api/auth/after-login.
   if (pathname === "/auth/login" && user) {
     const url = request.nextUrl.clone()
-    url.pathname = "/admin"
+    url.pathname = "/api/auth/after-login"
+    url.searchParams.delete("error")
     return NextResponse.redirect(url)
   }
 
